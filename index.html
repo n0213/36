@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGICAL GIRL DB // SERENITY SYSTEM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+
+        :root {
+            --bg-base: #0f0514; 
+            --panel-bg: rgba(25, 10, 35, 0.85); 
+            --border-main: rgba(255, 102, 178, 0.4); 
+            --accent-tech: #ff99cc;   
+            --accent-magic: #ff3399;  
+            --accent-villain: #b026ff; 
+            --accent-locked: #555;    
+            --accent-deny: #ff3333;   
+            --text-main: #e0c8d8;
+            --text-title: #ffffff;
+            --frame-grad: linear-gradient(135deg, #ff3399 0%, #ff99cc 50%, #fff 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Noto Sans KR', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .eng-font { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; font-weight: 600; }
+        
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 15px var(--accent-magic); } }
+        @keyframes floatMagic { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); box-shadow: 0 15px 25px rgba(255, 51, 153, 0.3); } }
+        @keyframes spinCircle { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes glitch { 0% { transform: translate(2px, 2px); } 20% { transform: translate(-2px, -2px); } 40% { transform: translate(-2px, 2px); } 60% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 153, 204, 0.1) 0%, transparent 10%),
+                radial-gradient(circle at 85% 80%, rgba(255, 51, 153, 0.1) 0%, transparent 10%),
+                radial-gradient(circle at 50% 50%, rgba(176, 38, 255, 0.05) 0%, transparent 20%);
+            background-size: 100% 100%; pointer-events: none; z-index: -1;
+        }
+
+        /* 도입부 화면 */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a0b26 0%, #000 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.6s ease; padding: 20px;
+        }
+
+        .magic-tech-visual { position: relative; width: 320px; height: 320px; margin-bottom: 40px; display: flex; justify-content: center; align-items: center; }
+        .mt-circle { position: absolute; border-radius: 50%; border: 2px solid rgba(255, 153, 204, 0.3); animation: spinCircle 20s linear infinite; box-shadow: 0 0 20px rgba(255, 51, 153, 0.2); }
+        .mt-circle.c1 { width: 100%; height: 100%; border-style: dashed; border-color: rgba(255, 51, 153, 0.5); }
+        .mt-circle.c2 { width: 75%; height: 75%; border-style: dotted; animation-direction: reverse; animation-duration: 12s; border-width: 4px; border-color: #fff;}
+        .mt-circle.c3 { width: 55%; height: 55%; border-color: rgba(176, 38, 255, 0.6); }
+        .mt-logo { font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px var(--accent-magic), 0 0 40px #fff; text-align: center; }
+
+        .enter-btn {
+            background: rgba(255, 51, 153, 0.1); border: 2px solid var(--accent-magic); color: #fff;
+            padding: 15px 50px; font-size: 1.2rem; cursor: pointer; transition: all 0.3s;
+            border-radius: 30px; box-shadow: 0 0 15px rgba(255, 51, 153, 0.3);
+        }
+        .enter-btn:hover { background: var(--accent-magic); font-weight: bold; box-shadow: 0 0 30px var(--accent-magic), inset 0 0 10px #fff; }
+
+        /* 메인 시스템 */
+        #main-app { display: none; width: 100%; height: 100%; padding: 20px; gap: 20px; opacity: 0; transition: all 0.4s ease-in-out; }
+
+        /* 사이드바 */
+        .sidebar { width: 280px; background: var(--panel-bg); border: 1px solid var(--border-main); display: flex; flex-direction: column; flex-shrink: 0; position: relative; border-radius: 12px; box-shadow: 0 0 20px rgba(255,51,153,0.1); overflow: hidden; transition: all 0.4s ease-in-out; }
+        .db-header { padding: 25px; border-bottom: 1px solid var(--border-main); text-align: center; color: #fff; font-size: 1.2rem; background: rgba(255,51,153,0.1);}
+        .db-header span { color: var(--accent-tech); animation: twinkle 2s infinite; }
+
+        .acc-group { border-bottom: 1px solid rgba(255,102,178,0.2); }
+        .acc-btn { width: 100%; background: transparent; border: none; color: #fff; padding: 18px 20px; text-align: left; font-size: 1rem; cursor: pointer; display: flex; justify-content: space-between; transition: 0.3s; }
+        .acc-btn:hover { background: rgba(255, 51, 153, 0.1); }
+        .acc-btn.active { color: #fff; font-weight: bold; background: rgba(255, 51, 153, 0.2); text-shadow: 0 0 8px #fff;}
+
+        .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: rgba(0,0,0,0.3); }
+        .acc-item { display: block; width: 100%; padding: 12px 20px 12px 45px; background: none; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.9rem; position: relative; transition: 0.2s; }
+        .acc-item::before { content: '✧'; position: absolute; left: 25px; color: rgba(255,153,204,0.5); transition: 0.2s; }
+        .acc-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .acc-item:hover::before { color: var(--accent-tech); content: '✦'; text-shadow: 0 0 5px var(--accent-tech);}
+        .acc-item.unlocked:hover { color: var(--accent-magic); }
+        .acc-item.locked { color: #666; }
+        .acc-item.locked:hover::before { content: '🔒'; color: #666; font-size:0.7rem; }
+
+        /* 컨텐츠 영역 */
+        .content-area { flex: 1; position: relative; overflow-y: auto; padding-right: 10px; border-radius: 12px; transition: all 0.4s ease-in-out; }
+        .content-area::-webkit-scrollbar { width: 6px; }
+        .content-area::-webkit-scrollbar-thumb { background: var(--accent-magic); border-radius: 10px; }
+        .view-section { display: none; animation: fadeIn 0.4s ease; padding: 10px; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { font-size: 1.8rem; color: #fff; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid var(--border-main); display: flex; justify-content: space-between; align-items: center; text-shadow: 0 0 10px rgba(255,51,153,0.5);}
+        .title-decor { color: var(--accent-tech); margin-right: 10px; }
+
+        /* 카드 그리드 */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; padding-bottom: 40px; transition: all 0.4s ease-in-out; }
+        .char-card { background: rgba(20,5,25,0.8); position: relative; cursor: pointer; transition: all 0.4s ease; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-main); border-radius: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+        .card-img-area { width: 100%; aspect-ratio: 1/1; position: relative; overflow: hidden; background: #000; display: flex; justify-content: center; align-items: center; }
+        .card-magic-bg { position: absolute; width: 150%; height: 150%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="%23ff3399" stroke-width="1" fill="none" stroke-dasharray="5 5"/><polygon points="50,5 60,35 95,35 65,55 75,90 50,70 25,90 35,55 5,35 40,35" stroke="%23ff99cc" stroke-width="0.5" fill="none"/></svg>'); background-size: cover; opacity: 0; transition: 0.5s; animation: spinCircle 15s linear infinite; z-index: 1; }
+        .card-img-area img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(10%) contrast(1.1); transition: 0.4s; position: relative; z-index: 2; }
+        .card-info { padding: 15px; background: rgba(25,10,35,0.9); border-top: 1px solid var(--border-main); position: relative; z-index: 3; text-align: center;}
+        .card-name { font-size: 1.2rem; color: #fff; font-weight: bold; margin-bottom: 4px; }
+        .status-bar { height: 4px; width: 100%; background: rgba(255,255,255,0.1); position: relative; margin-top: 10px; border-radius: 2px; overflow: hidden;}
+        .status-fill { position: absolute; top: 0; left: 0; height: 100%; transition: width 0.3s; }
+
+        .char-card.unlocked { border-color: rgba(255,51,153,0.6); }
+        .char-card.unlocked:hover { border-color: #fff; animation: floatMagic 2s infinite ease-in-out; }
+        .char-card.unlocked:hover img { filter: grayscale(0%) contrast(1.1); transform: scale(1.05); }
+        .char-card.unlocked:hover .card-magic-bg { opacity: 0.4; }
+        .char-card.unlocked .status-fill { background: var(--frame-grad); width: 100%; box-shadow: 0 0 8px var(--accent-magic); }
+        .char-card.unlocked .card-status-text { color: var(--accent-tech); font-size: 0.8rem; text-shadow: 0 0 5px var(--accent-magic); }
+
+        .char-card.locked { border-color: rgba(255,255,255,0.1); }
+        .chains-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,5,15,0.7); z-index: 3; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(2px);}
+        .lock-symbol { font-size: 3rem; color: rgba(255,255,255,0.3); text-shadow: 0 0 10px #000; transition: 0.3s;}
+        .char-card.locked:hover .lock-symbol { color: #fff; transform: scale(1.1); text-shadow: 0 0 15px #fff; }
+        .char-card.locked .status-fill { background: var(--accent-locked); width: 15%; }
+        .char-card.locked .card-status-text { color: #888; font-size: 0.75rem; }
+
+        /* 상세 프로필 */
+        #profile-harin { background: var(--panel-bg); border: 2px solid var(--accent-magic); position: relative; padding-bottom: 30px; border-radius: 16px; box-shadow: inset 0 0 30px rgba(255,51,153,0.1); }
+        #profile-harin .section-title { border-bottom-color: rgba(255,51,153,0.4); padding: 20px;}
+
+        .detail-layout { display: flex; flex-wrap: wrap; gap: 30px; padding: 20px; transition: all 0.4s ease-in-out; }
+        
+        .detail-left { flex: 1 1 280px; max-width: 350px; display: flex; flex-direction: column; transition: all 0.4s ease-in-out; }
+        .detail-img-area { width: 100%; aspect-ratio: 1/1; position: relative; border: 3px solid #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 25px rgba(255,51,153,0.4); }
+        .detail-img-area img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .physical-box { margin-top: 25px; padding: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,102,178,0.5); border-radius: 12px; font-size: 0.9rem; position: relative; }
+        .physical-box::before { content: '✧ 신체 데이터 ✧'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); padding: 0 10px; color: var(--accent-tech); font-family: 'Noto Sans KR', sans-serif; font-size: 0.85rem; font-weight: bold; border-radius: 10px; border: 1px solid rgba(255,102,178,0.5);}
+        .phys-item { display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dotted rgba(255,153,204,0.3); padding-bottom: 6px; }
+        .phys-item:last-child { margin-bottom: 0; border-bottom: none; }
+        .phys-label { color: #d0b0c0; font-weight: bold;}
+        .phys-val { color: #fff; font-weight: bold; text-shadow: 0 0 5px rgba(255,255,255,0.3);}
+
+        .detail-info { flex: 2 1 350px; display: flex; flex-direction: column; gap: 15px; transition: all 0.4s ease-in-out; }
+        .d-header { margin-bottom: 5px; }
+        
+        /* -------------------------------------
+           이스터에그 트리거 요소 (마우스 포인터)
+        ------------------------------------- */
+        .d-name { font-size: 2.5rem; color: #fff; text-shadow: 0 0 20px var(--accent-magic); margin-bottom: 5px; word-break: keep-all; cursor: crosshair; user-select: none; transition: 0.2s;}
+        .d-name:active { transform: scale(0.98); text-shadow: 0 0 30px #ff0000; color: #ff99cc; }
+        
+        .d-class { color: var(--accent-tech); font-size: 1.1rem; padding-bottom: 15px; border-bottom: 1px solid rgba(255,102,178,0.3);}
+
+        .stat-container { background: rgba(0,0,0,0.3); padding: 25px 20px 20px; border-radius: 12px; border: 1px solid rgba(255,153,204,0.2); position: relative; }
+        .stat-container::before { content: '✧ 전투 능력치 ✧'; position: absolute; top: -12px; left: 20px; background: var(--panel-bg); padding: 0 10px; color: var(--accent-tech); font-family: 'Noto Sans KR', sans-serif; font-size: 0.85rem; font-weight: bold; border-radius: 10px; border: 1px solid rgba(255,153,204,0.2);}
+        .stat-row { display: flex; align-items: center; margin-bottom: 15px; }
+        .stat-row:last-child { margin-bottom: 0; }
+        .stat-label { width: 50px; font-size: 0.85rem; color: #fff; font-weight: bold;}
+        .stat-bar-bg { flex: 1; height: 10px; background: rgba(255,255,255,0.1); position: relative; margin: 0 15px; border-radius: 5px; overflow: hidden;}
+        .stat-bar-fill { height: 100%; background: var(--frame-grad); box-shadow: 0 0 10px var(--accent-magic); border-radius: 5px;}
+        .stat-val { width: 30px; text-align: right; font-size: 1rem; color: #fff; font-family: 'Orbitron', sans-serif; font-weight: bold; text-shadow: 0 0 5px var(--accent-magic);}
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; transition: all 0.4s ease-in-out; }
+        .info-box { background: rgba(255,255,255,0.03); padding: 18px; border-radius: 10px; border-left: 4px solid var(--accent-magic); position: relative;}
+        .info-label { color: var(--accent-tech); font-size: 0.9rem; margin-bottom: 8px; font-weight: bold;}
+        .info-val { font-size: 1rem; color: #fff; line-height: 1.6; word-break: keep-all; }
+        .info-sub { font-size: 0.85rem; color: #a08090; margin-top: 8px; font-style: italic;}
+
+        .log-window { background: rgba(10,0,15,0.8); border: 1px solid rgba(255,153,204,0.4); border-radius: 8px; padding: 15px; font-family: 'Noto Sans KR', monospace; font-size: 0.85rem; color: var(--accent-tech); height: 110px; overflow: hidden; position: relative; margin-top: auto; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); }
+        .log-header { color: #fff; border-bottom: 1px dotted rgba(255,153,204,0.5); padding-bottom: 6px; margin-bottom: 10px; font-weight: bold; letter-spacing: 1px; text-shadow: 0 0 5px var(--accent-magic);}
+        .log-text p { margin-bottom: 6px; overflow: hidden; white-space: nowrap; animation: typing 2s steps(40, end); }
+        .log-text p:nth-child(2) { animation-delay: 1.5s; animation-fill-mode: both; }
+        .log-text p:nth-child(3) { animation-delay: 3s; animation-fill-mode: both; color: #fff;}
+
+        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,153,204,0.5); color: #fff; padding: 10px 20px; cursor: pointer; transition: all 0.3s; border-radius: 20px; font-weight: bold;}
+        .back-btn:hover { background: var(--accent-magic); box-shadow: 0 0 15px var(--accent-magic); border-color: #fff;}
+
+        /* 모달창 (잠금) */
+        #alert-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,5,20, 0.9); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; backdrop-filter: blur(8px); }
+        .alert-box { background: rgba(30,10,40,0.95); border: 2px solid var(--accent-deny); padding: 40px; text-align: center; max-width: 450px; width: 100%; border-radius: 16px; box-shadow: 0 0 40px rgba(255, 51, 51, 0.4); }
+        .alert-icon { font-size: 3.5rem; color: var(--accent-deny); margin-bottom: 15px; animation: twinkle 1.5s infinite; text-shadow: 0 0 20px red;}
+        .alert-title { color: #fff; font-size: 1.8rem; font-weight: bold; margin-bottom: 15px; text-shadow: 0 0 10px var(--accent-deny); }
+        .alert-msg { color: #e0c8d8; font-size: 1rem; line-height: 1.6; margin-bottom: 25px; word-break: keep-all; }
+        .alert-btn { background: rgba(255,51,51,0.2); border: 2px solid var(--accent-deny); color: #fff; padding: 12px 35px; cursor: pointer; transition: 0.3s; font-family: 'Orbitron', sans-serif; border-radius: 25px; font-weight: bold;}
+        .alert-btn:hover { background: var(--accent-deny); box-shadow: 0 0 20px red;}
+
+        /* -------------------------------------
+           이스터에그 시크릿 모달 (숨겨진 정보)
+        ------------------------------------- */
+        #secret-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(20,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 3000; padding: 20px; backdrop-filter: blur(10px); }
+        .secret-box { background: #0a0000; border: 2px solid #ff0000; padding: 40px; text-align: left; max-width: 500px; width: 100%; border-radius: 8px; box-shadow: 0 0 50px rgba(255,0,0,0.5); animation: glitch 0.3s ease infinite alternate; position: relative; overflow: hidden; }
+        .secret-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,0,0,0.1) 3px, rgba(255,0,0,0.1) 3px); pointer-events: none; z-index: 1;}
+        .glitch-text { color: #ff0000; font-family: 'Orbitron', sans-serif; font-size: 1rem; margin-bottom: 10px; font-weight: bold; letter-spacing: 2px;}
+        .secret-title { color: #fff; font-size: 1.8rem; font-weight: 900; margin-bottom: 25px; text-shadow: 0 0 10px #ff0000; border-bottom: 1px solid #ff0000; padding-bottom: 10px;}
+        .secret-content { color: #ccc; font-size: 0.95rem; line-height: 1.8; position: relative; z-index: 2;}
+        .secret-content p { margin-bottom: 15px; border-left: 3px solid #ff0000; padding-left: 10px; background: rgba(255,0,0,0.05); }
+        .secret-content span { color: #ff4444; font-weight: bold; font-family: 'Orbitron', sans-serif; display: block; margin-bottom: 3px;}
+        .secret-btn { background: #ff0000; border: none; color: #fff; padding: 12px 35px; cursor: pointer; transition: 0.3s; font-family: 'Orbitron', sans-serif; font-weight: bold; margin-top: 20px; width: 100%; position: relative; z-index: 2;}
+        .secret-btn:hover { background: #fff; color: #ff0000; box-shadow: 0 0 20px #fff;}
+
+        /* 반응형 */
+        @media (max-width: 950px) {
+            #main-app { flex-direction: column; padding: 15px; gap: 15px; }
+            .sidebar { width: 100%; flex: 0 0 auto; }
+            .content-area { overflow-y: visible; }
+            .detail-layout { justify-content: center; }
+            .detail-left { max-width: 100%; align-items: center; }
+            .detail-img-area { max-width: 350px; }
+            .physical-box { width: 100%; max-width: 350px; }
+            .d-name { text-align: center; }
+            .d-class { text-align: center; }
+        }
+
+        @media (max-width: 600px) {
+            .section-title { flex-direction: column; gap: 15px; align-items: flex-start;}
+            .back-btn { width: 100%; text-align: center; }
+            .d-name { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="magic-tech-visual"><div class="mt-circle c1"></div><div class="mt-circle c2"></div><div class="mt-circle c3"></div><div class="mt-logo">✧<br><span style="font-size:1.2rem;color:var(--accent-tech);">SERENITY</span></div></div>
+        <div class="eng-font" style="color:#fff; font-size:1.6rem; margin-bottom:10px; text-shadow:0 0 15px var(--accent-magic);">MAGICAL SYSTEM</div>
+        <div style="color:var(--text-main); margin-bottom:40px; font-size:0.9rem;">Cosmic DB // Secure Connection</div>
+        <button class="enter-btn eng-font" onclick="enterSystem()">INITIALIZE LINK</button>
+    </div>
+
+    <div id="main-app">
+        <aside class="sidebar">
+            <div class="db-header eng-font"><span>✦</span> INDEX MENU <span>✦</span></div>
+            <div class="acc-group">
+                <button class="acc-btn eng-font tab-magic active" onclick="toggleAccordion(this, 'grid-magical')">MAGICAL GIRL <span class="arrow">▼</span></button>
+                <div class="acc-content" style="max-height: 500px;">
+                    <button class="acc-item unlocked" onclick="showProfile()">서하린 [ACCESS]</button>
+                    <button class="acc-item locked" onclick="showLocked()">강수아 [LOCKED]</button>
+                    <button class="acc-item locked" onclick="showLocked()">진혜수 [LOCKED]</button>
+                    <button class="acc-item locked" onclick="showLocked()">나윤셔 [LOCKED]</button>
+                    <button class="acc-item locked" onclick="showLocked()">설아린 [LOCKED]</button>
+                </div>
+            </div>
+            <div class="acc-group">
+                <button class="acc-btn eng-font tab-villain" onclick="toggleAccordion(this, 'grid-villain')">VILLAIN <span class="arrow">▼</span></button>
+                <div class="acc-content">
+                    <button class="acc-item locked" onclick="showLocked()">권시혁 [SECRET]</button>
+                    <button class="acc-item locked" onclick="showLocked()">마태오 [SECRET]</button>
+                    <button class="acc-item locked" onclick="showLocked()">유진 [SECRET]</button>
+                    <button class="acc-item locked" onclick="showLocked()">이안 [SECRET]</button>
+                    <button class="acc-item locked" onclick="showLocked()">류 [SECRET]</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            
+            <div id="grid-magical" class="view-section active">
+                <div class="section-title eng-font"><span><span class="title-decor">✦</span>ROSTER: MAGICAL GIRL</span></div>
+                <div class="grid-container">
+                    <div class="char-card unlocked" onclick="showProfile()">
+                        <div class="card-img-area"><div class="card-magic-bg"></div><img src="harin.png" alt="서하린"></div>
+                        <div class="card-info"><div class="card-name">서하린</div><div class="eng-font card-status-text">ACTIVE / SUPPORTER</div><div class="status-bar"><div class="status-fill"></div></div></div>
+                    </div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">강수아</div><div class="eng-font card-status-text">DATA ENCRYPTED</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">진혜수</div><div class="eng-font card-status-text">DATA ENCRYPTED</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">나윤셔</div><div class="eng-font card-status-text">DATA ENCRYPTED</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">설아린</div><div class="eng-font card-status-text">DATA ENCRYPTED</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                </div>
+            </div>
+
+            <div id="grid-villain" class="view-section">
+                <div class="section-title eng-font"><span><span class="title-decor">✦</span>ROSTER: VILLAIN</span></div>
+                <div class="grid-container">
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">권시혁</div><div class="eng-font card-status-text">TOP SECRET</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">마태오</div><div class="eng-font card-status-text">TOP SECRET</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">유진</div><div class="eng-font card-status-text">TOP SECRET</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">이안</div><div class="eng-font card-status-text">TOP SECRET</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                    <div class="char-card locked" onclick="showLocked()"><div class="card-img-area"><div class="chains-overlay"><div class="lock-symbol">🔒</div></div></div><div class="card-info"><div class="card-name">류</div><div class="eng-font card-status-text">TOP SECRET</div><div class="status-bar"><div class="status-fill"></div></div></div></div>
+                </div>
+            </div>
+
+            <div id="profile-harin" class="view-section">
+                <div class="section-title eng-font"><span>✧ PROFILE DATA</span><button class="back-btn" onclick="closeProfile()">◀ BACK TO ROSTER</button></div>
+                
+                <div class="detail-layout">
+                    <div class="detail-left">
+                        <div class="detail-img-area"><img src="harin.png" alt="서하린"></div>
+                        <div class="physical-box">
+                            <div class="phys-item"><span class="phys-label">신장</span><span class="phys-val">162 cm</span></div>
+                            <div class="phys-item"><span class="phys-label">체형</span><span class="phys-val">슬랜더 (Slender)</span></div>
+                            <div class="phys-item"><span class="phys-label">헤어 컬러</span><span class="phys-val">블랙 & 핑크 시크릿투톤</span></div>
+                            <div class="phys-item"><span class="phys-label">눈동자</span><span class="phys-val" style="color:var(--accent-tech);">분홍빛</span></div>
+                            <div class="phys-item"><span class="phys-label">특이사항</span><span class="phys-val">왼쪽 귀 피어싱</span></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-info">
+                        <div class="d-header">
+                            <div class="d-name" onclick="triggerSecret()" title="OVERRIDE PROTOCOL">서하린 <span style="font-size:1.2rem; color:#d0b0c0;" class="eng-font">SEO HA-RIN</span></div>
+                            <div class="d-class eng-font">나이: 23세 // 포지션: 서포터 // 경력: 5년차</div>
+                        </div>
+                        
+                        <div class="stat-container">
+                            <div class="stat-row"><div class="stat-label">속도</div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 95%;"></div></div><div class="stat-val">95</div></div>
+                            <div class="stat-row"><div class="stat-label">공격력</div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 85%;"></div></div><div class="stat-val">85</div></div>
+                            <div class="stat-row"><div class="stat-label">마력</div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 70%;"></div></div><div class="stat-val">70</div></div>
+                            <div class="stat-row"><div class="stat-label">방어력</div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 40%; background: #fff; box-shadow: 0 0 10px #fff;"></div></div><div class="stat-val">40</div></div>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-box">
+                                <div class="info-label">✧ 마법 속성 및 무기</div>
+                                <div class="info-val" style="color:var(--accent-tech); font-weight:bold;">빛·바람 (속도 및 연속공격 특화)</div>
+                                <div class="info-sub">주무기: 분홍 요술봉</div>
+                            </div>
+                            
+                            <div class="info-box">
+                                <div class="info-label">✧ 변신 구호</div>
+                                <div class="info-val">"세레니티, 실버블레이드!"</div>
+                                <div class="info-sub">*주의: 본인은 해당 구호를 극도로 수치스러워하며 혐오함. 대면 시 언급 자제.</div>
+                            </div>
+                            
+                            <div class="info-box" style="grid-column: 1 / -1;">
+                                <div class="info-label">✧ 성향 및 팀 내 역할</div>
+                                <div class="info-val">
+                                    극강의 승부욕을 지녔으며 직설적이고 타인의 통제를 거부하는 성격.<br>
+                                    겉으로는 팀원들과 무관심해 보이나 전투 시 서포터 역할은 완벽하게 수행함. 단, 감정이 격해지면 마법 출력이 급격히 저하되는 치명적인 전투 페널티가 존재함.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="log-window">
+                            <div class="log-header">시스템 로그 // 실시간 트래킹 ✧</div>
+                            <div class="log-text">
+                                <p>[02:14:32] 제4구역 한강에서 타겟 감지 - 심야 산책 중.</p>
+                                <p>[02:45:10] 결제 기록 업데이트: 핫초코 (812호 편의점).</p>
+                                <p>[03:10:05] 시스템 경고: 소형 노이즈 활동 억제 완료. 마력 출력 정상.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="alert-modal">
+        <div class="alert-box">
+            <div class="alert-icon eng-font">🔒</div>
+            <div class="alert-title eng-font">ACCESS DENIED</div>
+            <div class="alert-msg">요청하신 데이터는 상위 보안 레벨에 의해 암호화되어 있거나 존재하지 않습니다. 인가된 단말기를 사용하십시오.</div>
+            <button class="alert-btn" onclick="closeAlert()">CONFIRM</button>
+        </div>
+    </div>
+
+    <div id="secret-modal">
+        <div class="secret-box">
+            <div class="glitch-text">OVERRIDE PROTOCOL ENGAGED...</div>
+            <div class="secret-title">CLASSIFIED: SEO HA-RIN</div>
+            <div class="secret-content">
+                <p><span>[Hidden Routine]</span><br>새벽 02:00 이후, 익명으로 FPS/AOS 게임 장시간 접속 및 다량의 핫초코 섭취.</p>
+                <p><span>[Physical Weakness]</span><br>왼쪽 귀의 피어싱 주변, 목(초커가 닿는 부위)에 닿는 감각에 극도로 민감함.</p>
+                <p><span>[Sexual Data]</span><br>질 안쪽 앞벽(G스팟)이 치명적인 약점이며, 쾌감을 느낄수록 역으로 강하게 반항함. 클리토리스 직접 자극 시 과호흡 증세 유발.</p>
+                <p><span>[Behavioral Note]</span><br>모든 행위의 주도권을 자신이 쥐어야 하는 펨돔 성향. 약점을 공략당해 무표정이 무너질 경우 극도의 수치심과 자기혐오를 느낌.</p>
+            </div>
+            <button class="secret-btn" onclick="closeSecret()">CLOSE FILE</button>
+        </div>
+    </div>
+
+    <script>
+        function enterSystem() {
+            document.getElementById('intro-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.display = 'none';
+                const mainApp = document.getElementById('main-app');
+                mainApp.style.display = 'flex';
+                setTimeout(() => mainApp.style.opacity = '1', 50);
+            }, 600);
+        }
+
+        function toggleAccordion(btn, targetGridId) {
+            closeProfile();
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(targetGridId).classList.add('active');
+
+            const content = btn.nextElementSibling;
+            const arrow = btn.querySelector('.arrow');
+
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                btn.classList.remove('active');
+                if(arrow) arrow.innerText = '▼';
+            } else {
+                document.querySelectorAll('.acc-content').forEach(el => el.style.maxHeight = null);
+                document.querySelectorAll('.acc-btn').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.arrow').forEach(el => el.innerText = '▼');
+                
+                content.style.maxHeight = content.scrollHeight + "px";
+                btn.classList.add('active');
+                if(arrow) arrow.innerText = '▲';
+            }
+        }
+
+        function showProfile() {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('profile-harin').classList.add('active');
+            
+            const contentArea = document.querySelector('.content-area');
+            if(window.innerWidth <= 950) { window.scrollTo({top: 0, behavior: 'smooth'}); } 
+            else { contentArea.scrollTo({top: 0, behavior: 'smooth'}); }
+        }
+
+        function closeProfile() {
+            if(document.getElementById('profile-harin').classList.contains('active')) {
+                document.getElementById('profile-harin').classList.remove('active');
+                if(document.querySelector('.tab-villain').classList.contains('active')) {
+                    document.getElementById('grid-villain').classList.add('active');
+                } else {
+                    document.getElementById('grid-magical').classList.add('active');
+                }
+            }
+        }
+
+        function showLocked() { document.getElementById('alert-modal').style.display = 'flex'; }
+        function closeAlert() { document.getElementById('alert-modal').style.display = 'none'; }
+
+        // 이스터에그 스크립트: 이름(d-name) 3번 연속 클릭
+        let secretClicks = 0;
+        let secretTimer;
+
+        function triggerSecret() {
+            secretClicks++;
+            clearTimeout(secretTimer);
+            
+            if(secretClicks >= 3) {
+                document.getElementById('secret-modal').style.display = 'flex';
+                secretClicks = 0; // 초기화
+            } else {
+                secretTimer = setTimeout(() => {
+                    secretClicks = 0; // 1초 안에 3번 못 누르면 초기화
+                }, 1000);
+            }
+        }
+
+        function closeSecret() {
+            document.getElementById('secret-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
